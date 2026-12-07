@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administrar álbum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0713; --panel:#17102a; --panel2:#1f1636; --linea:#34265a;
+  --txt:#f3ecff; --suave:#a99bc9; --acento:#ff5fa2; --acento2:#a77bff;
+  --ok:#5be39b; --mal:#ff6b7a; --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2a1450 0%,transparent 60%),var(--bg);
+  color:var(--txt);font-family:'Quicksand',system-ui,sans-serif;min-height:100vh;font-size:15px}
+h1,h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.logo{font-family:'Dancing Script',cursive;font-size:30px;color:var(--acento)}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:6px 0 14px}
+.btn{background:var(--panel2);border:1px solid var(--linea);border-radius:999px;padding:8px 16px;font-weight:600;transition:.15s}
+.btn:hover{border-color:var(--acento2)}
+.btn.prim{background:linear-gradient(135deg,var(--acento),var(--acento2));border:0;color:#fff}
+.btn.mal{color:var(--mal)}
+.btn.mini{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:var(--r);padding:16px;margin-bottom:16px}
+label.f{display:block;margin:10px 0 4px;color:var(--suave);font-size:13px;font-weight:600}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{
+  width:100%;background:#0f0a1d;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acento2)}
+textarea{min-height:90px;resize:vertical}
+.login{max-width:380px;margin:12vh auto 0}
+.login h1{text-align:center;margin-bottom:6px}
+.nota{color:var(--suave);font-size:13px;line-height:1.5}
+.err{color:var(--mal);margin-top:10px;font-size:14px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav.tabs button{background:transparent;border:1px solid var(--linea);border-radius:999px;padding:8px 18px;font-weight:600;color:var(--suave)}
+nav.tabs button.on{background:var(--panel2);color:var(--txt);border-color:var(--acento)}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fila>*{flex:0 0 auto}
+.fila .crece{flex:1 1 200px}
+.drop{border:2px dashed var(--linea);border-radius:var(--r);padding:22px;text-align:center;color:var(--suave);transition:.15s;margin-top:12px}
+.drop.sobre{border-color:var(--acento);color:var(--txt);background:rgba(255,95,162,.07)}
+.cola{margin-top:12px;display:grid;gap:6px}
+.q{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#0f0a1d;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;font-size:13px}
+.q .nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .est{color:var(--suave)}
+.q.ok .est{color:var(--ok)} .q.mal .est{color:var(--mal)}
+.barra{grid-column:1/-1;height:5px;background:var(--linea);border-radius:5px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acento),var(--acento2))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.it{background:var(--panel2);border:1px solid var(--linea);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.it.off{opacity:.5}
+.it .mini-img{aspect-ratio:1;background:#0f0a1d center/cover no-repeat;position:relative}
+.it .num{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.it .msg{padding:6px 8px 0;font-size:12px;color:var(--suave);min-height:34px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.it .acc{display:flex;gap:4px;flex-wrap:wrap;padding:8px}
+.lista{display:grid;gap:10px;margin-top:12px}
+.lin{background:var(--panel2);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.lin.off{opacity:.55}
+.lin .t{font-weight:700}
+.lin .s{color:var(--suave);font-size:13px}
+.lin audio,.lin video{width:100%;max-height:220px;border-radius:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel2);border:1px solid var(--linea);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--suave)}
+.chip.on{border-color:var(--acento);color:var(--txt)}
+.vacio{color:var(--suave);text-align:center;padding:26px 0}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--acento2);border-radius:var(--r);padding:18px;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(5,3,10,.7)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acento2);
+  padding:10px 18px;border-radius:999px;z-index:50;max-width:90vw;opacity:0;pointer-events:none;transition:.25s}
+#toast.v{opacity:1}
+#toast.mal{border-color:var(--mal)}
+.seccion-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;color:var(--suave);font-size:14px}
+.check input{width:auto}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+
+<!-- ENTRAR -->
+<main id="vista-login" class="wrap" hidden>
+  <form class="card login" id="form-login">
+    <h1 class="logo">Administrar álbum ♥</h1>
+    <p class="nota" style="text-align:center;margin:0 0 8px">Entra con el correo y la contraseña del usuario administrador de Supabase.</p>
+    <label class="f" for="correo">Correo</label>
+    <input id="correo" type="email" autocomplete="username" required>
+    <label class="f" for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <button class="btn prim" style="width:100%;margin-top:16px" id="btn-entrar">Entrar</button>
+    <div class="err" id="err-login" hidden></div>
+  </form>
+</main>
+
+<!-- PANEL -->
+<main id="vista-panel" class="wrap" hidden>
+  <header class="top">
+    <span class="logo">Administrar álbum ♥</span>
+    <span class="fila"><span class="nota" id="quien"></span><button class="btn mini" id="btn-salir">Salir</button></span>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-t="fotos" class="on">Fotos</button>
+    <button data-t="videos">Videos</button>
+    <button data-t="canciones">Canciones</button>
+    <button data-t="estructura">Secciones y regalos</button>
+  </nav>
+
+  <!-- FOTOS -->
+  <section id="t-fotos">
+    <div class="card">
+      <div class="chips" id="chips-sec"></div>
+      <div class="drop" id="drop-fotos">
+        Arrastra aquí las fotos o <button class="btn mini" id="elegir-fotos" type="button">elige archivos</button>
+        <input type="file" id="in-fotos" accept="image/*" multiple hidden>
+        <div class="nota" style="margin-top:6px">Se suben en orden de nombre a la sección seleccionada. JPG, PNG, WebP (no HEIC).</div>
+      </div>
+      <div class="fila" style="margin-top:12px">
+        <label class="check"><input type="checkbox" id="reducir" checked> Reducir fotos grandes (máx. 2048 px)</label>
+        <span class="crece"></span>
+      </div>
+      <label class="f" for="msg-foto">Mensaje de atrás para estas fotos (opcional; déjalo vacío para usar los mensajes automáticos)</label>
+      <textarea id="msg-foto" rows="2"></textarea>
+      <div class="cola" id="cola-fotos"></div>
+    </div>
+    <div class="card">
+      <div class="seccion-h"><h3 id="tit-fotos">Fotos</h3><span class="nota" id="cuenta-fotos"></span></div>
+      <div class="grid" id="grid-fotos"></div>
+    </div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section id="t-videos" hidden>
+    <div class="card">
+      <div class="chips" id="chips-reg"></div>
+      <label class="f" for="tit-video">Título del video</label>
+      <input id="tit-video" type="text" placeholder="Si lo dejas vacío usa el nombre del archivo">
+      <label class="f" for="msg-video">Mensaje que sale tipo Star Wars al terminar el video</label>
+      <textarea id="msg-video"></textarea>
+      <div class="drop" id="drop-videos">
+        Arrastra aquí el video o <button class="btn mini" id="elegir-videos" type="button">elige archivos</button>
+        <input type="file" id="in-videos" accept="video/*" multiple hidden>
+        <div class="nota" style="margin-top:6px">MP4 recomendado. Límite del bucket: 50 MB por video.</div>
+      </div>
+      <div class="cola" id="cola-videos"></div>
+    </div>
+    <div class="card"><h3>Videos del regalo</h3><div class="lista" id="lista-videos"></div></div>
+  </section>
+
+  <!-- CANCIONES -->
+  <section id="t-canciones" hidden>
+    <div class="card">
+      <div class="fila">
+        <div class="crece"><label class="f" for="tit-can">Título</label><input id="tit-can" type="text" placeholder="Si lo dejas vacío usa el nombre del archivo"></div>
+        <div class="crece"><label class="f" for="art-can">Artista</label><input id="art-can" type="text"></div>
+      </div>
+      <div class="drop" id="drop-canciones">
+        Arrastra aquí el MP3 o <button class="btn mini" id="elegir-canciones" type="button">elige archivos</button>
+        <input type="file" id="in-canciones" accept="audio/*,.mp3" multiple hidden>
+        <div class="nota" style="margin-top:6px">Límite del bucket: 30 MB por canción.</div>
+      </div>
+      <div class="cola" id="cola-canciones"></div>
+    </div>
+    <div class="card"><h3>Canciones</h3><div class="lista" id="lista-canciones"></div></div>
+  </section>
+
+  <!-- ESTRUCTURA -->
+  <section id="t-estructura" hidden>
+    <div class="card">
+      <div class="seccion-h"><h3>Secciones (cuadros con corazón)</h3><button class="btn mini prim" id="nueva-sec">+ Nueva sección</button></div>
+      <div class="lista" id="lista-sec"></div>
+    </div>
+    <div class="card">
+      <div class="seccion-h"><h3>Regalos</h3><button class="btn mini prim" id="nuevo-reg">+ Nuevo regalo</button></div>
+      <div class="lista" id="lista-reg"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast"></div>
+
+<script>
+/* ===== Conexión (la misma del álbum) ===== */
+const SUPABASE_URL = 'https://btbzielwfjolpwzvztfs.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JISQ0IpO7gdIS1X3sge0Yw_cmlQW6Mj';
+const BUCKETS = { fotos:'fotos', videos:'videos', canciones:'musica' };
+const LIMITES = { fotos:15, videos:50, canciones:30 }; // MB
+const LS = 'album_admin_sesion';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Utilidades ===== */
+let toastT;
+function aviso(msg, mal){
+  const t = $('toast'); t.textContent = msg; t.className = 'v' + (mal ? ' mal' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', mal ? 5000 : 2500);
+}
+function lsGet(){ try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; } }
+function lsSet(v){ try { v ? localStorage.setItem(LS, JSON.stringify(v)) : localStorage.removeItem(LS); } catch {} }
+
+const collator = new Intl.Collator('es', { numeric:true, sensitivity:'base' });
+const porNombre = (a, b) => collator.compare(a.name, b.name);
+
+function limpiarNombre(n){
+  const m = n.match(/\.([a-z0-9]+)$/i);
+  const ext = m ? '.' + m[1].toLowerCase() : '';
+  const base = n.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'archivo';
+  return base + ext;
+}
+const TIPOS = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif',
+  mp4:'video/mp4', webm:'video/webm', mov:'video/quicktime', mp3:'audio/mpeg', m4a:'audio/mp4', wav:'audio/wav', ogg:'audio/ogg' };
+function tipoDe(file, nombre){
+  if (file.type) return file.type;
+  const m = nombre.match(/\.([a-z0-9]+)$/i);
+  return (m && TIPOS[m[1].toLowerCase()]) || 'application/octet-stream';
+}
+const urlPublica = (bucket, path) =>
+  `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+/* ===== Sesión ===== */
+let sesion = null;
+
+async function autenticar(cuerpo, tipo){
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${tipo}`, {
+    method:'POST', headers:{ apikey:SUPABASE_KEY, 'Content-Type':'application/json' }, body:JSON.stringify(cuerpo)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Error ' + r.status));
+  sesion = { access_token:j.access_token, refresh_token:j.refresh_token,
+    expira:Date.now() + (j.expires_in || 3600) * 1000, correo:(j.user && j.user.email) || (sesion && sesion.correo) || '' };
+  lsSet(sesion);
+}
+async function renovar(){
+  if (!sesion || !sesion.refresh_token) throw new Error('Sesión vencida');
+  await autenticar({ refresh_token:sesion.refresh_token }, 'refresh_token');
+}
+async function token(){
+  if (sesion && Date.now() > sesion.expira - 60000) await renovar();
+  return sesion.access_token;
+}
+async function cabeceras(extra){
+  return { apikey:SUPABASE_KEY, Authorization:'Bearer ' + await token(), ...extra };
+}
+
+/* ===== API REST ===== */
+async function rest(metodo, ruta, cuerpo, extra){
+  const h = await cabeceras({ 'Content-Type':'application/json', ...extra });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, { method:metodo, headers:h, body:cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  if (!r.ok){
+    const j = await r.json().catch(() => ({}));
+    throw new Error(j.message || j.hint || ('Error ' + r.status));
+  }
+  if (r.status === 204) return null;
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+const leer = ruta => rest('GET', ruta);
+const insertar = (tabla, filas) => rest('POST', tabla, filas, { Prefer:'return=minimal' });
+const cambiar = (tabla, id, datos) => rest('PATCH', `${tabla}?id=eq.${id}`, datos, { Prefer:'return=minimal' });
+const borrarFila = (tabla, id) => rest('DELETE', `${tabla}?id=eq.${id}`, undefined, { Prefer:'return=minimal' });
+
+async function borrarArchivo(bucket, path){
+  const h = await cabeceras();
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, { method:'DELETE', headers:h });
+  if (!r.ok && r.status !== 404) throw new Error('No se pudo borrar el archivo (' + r.status + ')');
+}
+
+function subirArchivo(bucket, path, blob, tipo, alProgreso){
+  return new Promise(async (ok, fallo) => {
+    let h;
+    try { h = await cabeceras(); } catch (e) { return fallo(e); }
+    const x = new XMLHttpRequest();
+    x.open('POST', `${SUPABASE_URL}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`);
+    x.setRequestHeader('apikey', h.apikey);
+    x.setRequestHeader('Authorization', h.Authorization);
+    x.setRequestHeader('x-upsert', 'false');
+    x.setRequestHeader('Content-Type', tipo);
+    x.upload.onprogress = e => { if (e.lengthComputable) alProgreso(e.loaded / e.total); };
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) return ok();
+      let m = ''; try { m = JSON.parse(x.responseText).message; } catch {}
+      fallo(new Error(m || ('Error ' + x.status)));
+    };
+    x.onerror = () => fallo(new Error('Sin conexión'));
+    x.send(blob);
+  });
+}
+
+/* ===== Diálogo de formulario ===== */
+function formulario(titulo, campos, textoOk){
+  return new Promise(res => {
+    const d = $('dlg'), f = $('dlg-form');
+    f.innerHTML = `<h3>${esc(titulo)}</h3>` + campos.map((c, i) =>
+      `<label class="f" for="c${i}">${esc(c.label)}</label>` +
+      (c.area ? `<textarea id="c${i}" rows="4">${esc(c.valor)}</textarea>`
+              : `<input id="c${i}" type="text" value="${esc(c.valor)}">`)).join('') +
+      `<div class="fila" style="margin-top:16px;justify-content:flex-end">
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn prim" value="ok">${esc(textoOk || 'Guardar')}</button></div>`;
+    d.onclose = () => {
+      if (d.returnValue !== 'ok') return res(null);
+      res(campos.map((c, i) => f.querySelector('#c' + i).value.trim()));
+    };
+    d.returnValue = ''; d.showModal();
+  });
+}
+
+/* ===== Estado ===== */
+let secciones = [], regalos = [];
+let secSel = null;   // id de sección o 'null' (sin sección)
+let regSel = null;
+
+/* ===== Entrada ===== */
+async function iniciar(){
+  sesion = lsGet();
+  if (sesion){
+    try { await token(); await comprobarAdmin(); return; } catch { lsSet(null); sesion = null; }
+  }
+  $('vista-login').hidden = false; $('vista-panel').hidden = true;
+}
+async function comprobarAdmin(){
+  const ok = await rest('POST', 'rpc/es_admin', {});
+  if (ok !== true){
+    lsSet(null); sesion = null;
+    throw new Error('Este usuario no está en la tabla "admins". Ejecuta en Supabase (SQL Editor) el bloque que agrega a tu correo como administrador y vuelve a entrar.');
+  }
+  $('vista-login').hidden = true; $('vista-panel').hidden = false;
+  $('quien').textContent = sesion.correo;
+  await cargarEstructura();
+  await pintarTodo();
+}
+$('form-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const er = $('err-login'); er.hidden = true;
+  $('btn-entrar').disabled = true;
+  try {
+    await autenticar({ email:$('correo').value.trim(), password:$('clave').value }, 'password');
+    sesion.correo = $('correo').value.trim(); lsSet(sesion);
+    await comprobarAdmin();
+  } catch (x){
+    er.textContent = /invalid login/i.test(x.message) ? 'Correo o contraseña incorrectos.' : x.message;
+    er.hidden = false;
+  } finally { $('btn-entrar').disabled = false; $('clave').value = ''; }
+});
+$('btn-salir').onclick = () => { lsSet(null); sesion = null; location.reload(); };
+
+/* ===== Pestañas ===== */
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['fotos','videos','canciones','estructura'].forEach(t => $('t-' + t).hidden = t !== b.dataset.t);
+  pintarTodo();
+});
+
+async function cargarEstructura(){
+  [secciones, regalos] = await Promise.all([
+    leer('secciones?select=id,titulo,orden,activa&order=orden.asc,id.asc'),
+    leer('regalos?select=id,titulo,orden,activo&order=orden.asc,id.asc')
+  ]);
+  if (secSel === null || (secSel !== 'null' && !secciones.some(s => s.id === secSel))) secSel = secciones.length ? secciones[0].id : 'null';
+  if (regSel === null || !regalos.some(r => r.id === regSel)) regSel = regalos.length ? regalos[0].id : null;
+}
+async function pintarTodo(){
+  try {
+    pintarChips();
+    const t = document.querySelector('#tabs button.on').dataset.t;
+    if (t === 'fotos') await pintarFotos();
+    if (t === 'videos') await pintarVideos();
+    if (t === 'canciones') await pintarCanciones();
+    if (t === 'estructura') await pintarEstructura();
+  } catch (e){ aviso(e.message, true); }
+}
+function pintarChips(){
+  $('chips-sec').innerHTML = secciones.map(s =>
+    `<button class="chip${s.id === secSel ? ' on' : ''}" data-s="${s.id}">${esc(s.titulo)}${s.activa ? '' : ' (oculta)'}</button>`).join('') +
+    `<button class="chip${secSel === 'null' ? ' on' : ''}" data-s="null">Sin sección</button>`;
+  $('chips-reg').innerHTML = regalos.map(r =>
+    `<button class="chip${r.id === regSel ? ' on' : ''}" data-r="${r.id}">${esc(r.titulo)}${r.activo ? '' : ' (oculto)'}</button>`).join('');
+}
+$('chips-sec').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  secSel = b.dataset.s === 'null' ? 'null' : +b.dataset.s; pintarTodo();
+});
+$('chips-reg').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  regSel = +b.dataset.r; pintarTodo();
+});
+
+/* ===== Reordenar: renumera 1..n ===== */
+async function mover(tabla, lista, id, dir){
+  const i = lista.findIndex(x => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= lista.length) return;
+  const a = lista.slice(); [a[i], a[j]] = [a[j], a[i]];
+  for (let k = 0; k < a.length; k++){
+    if (a[k].orden !== k + 1) await cambiar(tabla, a[k].id, { orden:k + 1 });
+  }
+}
+
+/* ===== Cola de subida genérica ===== */
+const prohibidos = /\.(heic|heif)$/i;
+function ponerEnCola(contenedor, archivos){
+  const items = archivos.map(file => {
+    const el = document.createElement('div'); el.className = 'q';
+    el.innerHTML = `<span class="nom">${esc(file.name)}</span><span class="est">En espera</span><div class="barra"><i></i></div>`;
+    contenedor.append(el);
+    return { file, name:file.name, el,
+      estado(t, c){ el.querySelector('.est').textContent = t; el.className = 'q' + (c ? ' ' + c : ''); },
+      prog(p){ el.querySelector('i').style.width = Math.round(p * 100) + '%'; } };
+  });
+  return items;
+}
+async function reducirImagen(file){
+  try {
+    const bm = await createImageBitmap(file);
+    const m = Math.max(bm.width, bm.height), esc2 = Math.min(1, 2048 / m);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bm.width * esc2); c.height = Math.round(bm.height * esc2);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    if (blob && blob.size < file.size) return blob;
+  } catch {}
+  return null;
+}
+function arrastrar(zona, input, alElegir){
+  zona.querySelector('button').onclick = () => input.click();
+  input.onchange = () => { alElegir([...input.files]); input.value = ''; };
+  ['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('sobre'); }));
+  ['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('sobre'); }));
+  zona.addEventListener('drop', e => alElegir([...e.dataTransfer.files]));
+}
+async function maxOrden(tabla, filtro){
+  const r = await leer(`${tabla}?select=orden&${filtro ? filtro + '&' : ''}order=orden.desc&limit=1`);
+  return r.length ? r[0].orden : 0;
+}
+let ocupado = false;
+async function procesarCola(clave, archivos, contenedor, prepara, registra){
+  if (ocupado){ aviso('Espera a que termine la subida actual', true); return; }
+  if (!archivos.length) return;
+  ocupado = true;
+  archivos.sort(porNombre);
+  const cola = ponerEnCola(contenedor, archivos);
+  cola.sort((a, b) => porNombre(a.file, b.file));
+  let subidos = 0;
+  try {
+    const base = await prepara();
+    for (const it of cola){
+      try {
+        if (prohibidos.test(it.name)) throw new Error('HEIC/HEIF no se puede mostrar en el navegador. Expórtala como JPG.');
+        let blob = it.file, nombre = limpiarNombre(it.name), tipo = tipoDe(it.file, it.name);
+        if (clave === 'fotos' && !/^image\//.test(tipo)) throw new Error('No es una imagen');
+        if (clave === 'videos' && !/^video\//.test(tipo)) throw new Error('No es un video');
+        if (clave === 'canciones' && !/^audio\//.test(tipo)) throw new Error('No es un archivo de audio');
+        if (clave === 'fotos' && $('reducir').checked && tipo !== 'image/gif'){
+          it.estado('Reduciendo…');
+          const r = await reducirImagen(it.file);
+          if (r){ blob = r; tipo = 'image/jpeg'; nombre = nombre.replace(/\.[^.]+$/, '') + '.jpg'; }
+        }
+        if (blob.size > LIMITES[clave] * 1048576) throw new Error(`Pesa ${(blob.size/1048576).toFixed(1)} MB y el límite es ${LIMITES[clave]} MB`);
+        const path = `${base.carpeta}${Date.now().toString(36)}-${nombre}`;
+        it.estado('Subiendo…');
+        await subirArchivo(BUCKETS[clave], path, blob, tipo, p => { it.prog(p); it.estado(Math.round(p * 100) + '%'); });
+        it.estado('Registrando…');
+        try { await registra(path, it, base, subidos); }
+        catch (e){ await borrarArchivo(BUCKETS[clave], path).catch(() => {}); throw e; }
+        subidos++; it.prog(1); it.estado('Listo ✓', 'ok');
+      } catch (e){ it.estado(e.message, 'mal'); }
+    }
+  } catch (e){ aviso(e.message, true); }
+  ocupado = false;
+  if (subidos) aviso(subidos + (subidos === 1 ? ' archivo subido' : ' archivos subidos'));
+  pintarTodo();
+}
+
+/* ===== FOTOS ===== */
+arrastrar($('drop-fotos'), $('in-fotos'), archivos => {
+  if (secSel === 'null') return aviso('Elige primero una sección', true);
+  const sec = secSel;
+  procesarCola('fotos', archivos, $('cola-fotos'),
+    async () => ({ carpeta:`seccion-${sec}/`, orden:await maxOrden('fotos', `seccion=eq.${sec}`), msg:$('msg-foto').value.trim() }),
+    (path, it, base, n) => insertar('fotos', { path, seccion:sec, orden:base.orden + n + 1, mensaje:base.msg || null }));
+});
+let fotosAct = [];
+async function pintarFotos(){
+  const filtro = secSel === 'null' ? 'seccion=is.null' : `seccion=eq.${secSel}`;
+  fotosAct = await leer(`fotos?select=id,path,orden,mensaje,activa&${filtro}&order=orden.asc,id.asc`);
+  const s = secciones.find(x => x.id === secSel);
+  $('tit-fotos').textContent = s ? s.titulo : 'Fotos sin sección';
+  $('cuenta-fotos').textContent = fotosAct.length + (fotosAct.length === 1 ? ' foto' : ' fotos') + (s ? ' · ideal hasta 25' : '');
+  $('grid-fotos').innerHTML = fotosAct.length ? fotosAct.map((f, i) => `
+    <div class="it${f.activa ? '' : ' off'}" data-id="${f.id}">
+      <div class="mini-img" style="background-image:url('${esc(urlPublica(BUCKETS.fotos, f.path))}')"><span class="num">${i + 1}</span></div>
+      <div class="msg">${f.mensaje ? esc(f.mensaje) : '<i>Mensaje automático</i>'}</div>
+      <div class="acc">
+        <button class="btn mini" data-a="izq" title="Mover antes">‹</button>
+        <button class="btn mini" data-a="der" title="Mover después">›</button>
+        <button class="btn mini" data-a="msg">Mensaje</button>
+        <button class="btn mini" data-a="vis">${f.activa ? 'Ocultar' : 'Mostrar'}</button>
+        <button class="btn mini mal" data-a="del">Borrar</button>
+      </div></div>`).join('') : '<div class="vacio">Aún no hay fotos aquí.</div>';
+}
+$('grid-fotos').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = +b.closest('.it').dataset.id, f = fotosAct.find(x => x.id === id);
+  try {
+    if (b.dataset.a === 'izq') await mover('fotos', fotosAct, id, -1);
+    if (b.dataset.a === 'der') await mover('fotos', fotosAct, id, 1);
+    if (b.dataset.a === 'vis') await cambiar('fotos', id, { activa:!f.activa });
+    if (b.dataset.a === 'msg'){
+      const r = await formulario('Mensaje de atrás de la foto', [{ label:'Mensaje (vacío = automático)', valor:f.mensaje || '', area:true }]);
+      if (!r) return; await cambiar('fotos', id, { mensaje:r[0] || null });
+    }
+    if (b.dataset.a === 'del'){
+      if (!confirm('¿Borrar esta foto para siempre?')) return;
+      await borrarArchivo(BUCKETS.fotos, f.path); await borrarFila('fotos', id);
+    }
+    pintarFotos();
+  } catch (x){ aviso(x.message, true); }
+});
+
+/* ===== VIDEOS ===== */
+arrastrar($('drop-videos'), $('in-videos'), archivos => {
+  if (!regSel) return aviso('Crea primero un regalo en "Secciones y regalos"', true);
+  const reg = regSel, titulo = $('tit-video').value.trim(), msg = $('msg-video').value.trim();
+  procesarCola('videos', archivos, $('cola-videos'),
+    async () => ({ carpeta:`regalo-${reg}/`, orden:await maxOrden('videos', `regalo_id=eq.${reg}`) }),
+    (path, it, base, n) => insertar('videos', { regalo_id:reg, path, titulo:titulo || it.name.replace(/\.[^.]+$/, ''), mensaje:msg || null, orden:base.orden + n + 1 }));
+});
+let videosAct = [];
+async function pintarVideos(){
+  if (!regSel){ $('lista-videos').innerHTML = '<div class="vacio">No hay regalos.</div>'; return; }
+  videosAct = await leer(`videos?select=id,path,titulo,mensaje,orden,activo&regalo_id=eq.${regSel}&order=orden.asc,id.asc`);
+  $('lista-videos').innerHTML = videosAct.length ? videosAct.map((v, i) => `
+    <div class="lin${v.activo ? '' : ' off'}" data-id="${v.id}">
+      <div><span class="t">${i + 1}. ${esc(v.titulo)}</span><div class="s">${v.mensaje ? esc(v.mensaje) : 'Sin mensaje: se usará el mensaje general'}</div></div>
+      <video controls preload="none" src="${esc(urlPublica(BUCKETS.videos, v.path))}"></video>
+      <div class="fila">
+        <button class="btn mini" data-a="izq">↑ Subir</button><button class="btn mini" data-a="der">↓ Bajar</button>
+        <button class="btn mini" data-a="edit">Editar</button>
+        <button class="btn mini" data-a="vis">${v.activo ? 'Ocultar' : 'Mostrar'}</button>
+        <button class="btn mini mal" data-a="del">Borrar</button>
+      </div></div>`).join('') : '<div class="vacio">Este regalo aún no tiene videos.</div>';
+}
+$('lista-videos').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = +b.closest('.lin').dataset.id, v = videosAct.find(x => x.id === id);
+  try {
+    if (b.dataset.a === 'izq') await mover('videos', videosAct, id, -1);
+    if (b.dataset.a === 'der') await mover('videos', videosAct, id, 1);
+    if (b.dataset.a === 'vis') await cambiar('videos', id, { activo:!v.activo });
+    if (b.dataset.a === 'edit'){
+      const r = await formulario('Editar video', [{ label:'Título', valor:v.titulo }, { label:'Mensaje al terminar', valor:v.mensaje || '', area:true }]);
+      if (!r) return; await cambiar('videos', id, { titulo:r[0] || v.titulo, mensaje:r[1] || null });
+    }
+    if (b.dataset.a === 'del'){
+      if (!confirm('¿Borrar este video para siempre?')) return;
+      await borrarArchivo(BUCKETS.videos, v.path); await borrarFila('videos', id);
+    }
+    pintarVideos();
+  } catch (x){ aviso(x.message, true); }
+});
+
+/* ===== CANCIONES ===== */
+arrastrar($('drop-canciones'), $('in-canciones'), archivos => {
+  const titulo = $('tit-can').value.trim(), artista = $('art-can').value.trim();
+  procesarCola('canciones', archivos, $('cola-canciones'),
+    async () => ({ carpeta:'', orden:await maxOrden('canciones') }),
+    (path, it, base, n) => insertar('canciones', { titulo:(archivos.length === 1 && titulo) || it.name.replace(/\.[^.]+$/, ''), artista:artista || null, path, orden:base.orden + n + 1 }));
+});
+let cancionesAct = [];
+async function pintarCanciones(){
+  cancionesAct = await leer('canciones?select=id,titulo,artista,path,orden,activa&order=orden.asc,id.asc');
+  $('lista-canciones').innerHTML = cancionesAct.length ? cancionesAct.map((c, i) => `
+    <div class="lin${c.activa ? '' : ' off'}" data-id="${c.id}">
+      <div><span class="t">${i + 1}. ${esc(c.titulo)}</span><div class="s">${esc(c.artista || 'Sin artista')}</div></div>
+      <audio controls preload="none" src="${esc(urlPublica(BUCKETS.canciones, c.path))}"></audio>
+      <div class="fila">
+        <button class="btn mini" data-a="izq">↑ Subir</button><button class="btn mini" data-a="der">↓ Bajar</button>
+        <button class="btn mini" data-a="edit">Editar</button>
+        <button class="btn mini" data-a="vis">${c.activa ? 'Ocultar' : 'Mostrar'}</button>
+        <button class="btn mini mal" data-a="del">Borrar</button>
+      </div></div>`).join('') : '<div class="vacio">Aún no hay canciones.</div>';
+}
+$('lista-canciones').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = +b.closest('.lin').dataset.id, c = cancionesAct.find(x => x.id === id);
+  try {
+    if (b.dataset.a === 'izq') await mover('canciones', cancionesAct, id, -1);
+    if (b.dataset.a === 'der') await mover('canciones', cancionesAct, id, 1);
+    if (b.dataset.a === 'vis') await cambiar('canciones', id, { activa:!c.activa });
+    if (b.dataset.a === 'edit'){
+      const r = await formulario('Editar canción', [{ label:'Título', valor:c.titulo }, { label:'Artista', valor:c.artista || '' }]);
+      if (!r) return; await cambiar('canciones', id, { titulo:r[0] || c.titulo, artista:r[1] || null });
+    }
+    if (b.dataset.a === 'del'){
+      if (!confirm('¿Borrar esta canción para siempre?')) return;
+      await borrarArchivo(BUCKETS.canciones, c.path); await borrarFila('canciones', id);
+    }
+    pintarCanciones();
+  } catch (x){ aviso(x.message, true); }
+});
+
+/* ===== SECCIONES Y REGALOS ===== */
+async function pintarEstructura(){
+  await cargarEstructura(); pintarChips();
+  const [fs, vs] = await Promise.all([leer('fotos?select=seccion'), leer('videos?select=regalo_id')]);
+  const cf = {}, cv = {};
+  fs.forEach(f => cf[f.seccion] = (cf[f.seccion] || 0) + 1);
+  vs.forEach(v => cv[v.regalo_id] = (cv[v.regalo_id] || 0) + 1);
+  $('lista-sec').innerHTML = secciones.map((s, i) => `
+    <div class="lin${s.activa ? '' : ' off'}" data-id="${s.id}">
+      <div><span class="t">${esc(s.titulo)}</span><div class="s">${cf[s.id] || 0} fotos</div></div>
+      <div class="fila">
+        <button class="btn mini" data-a="izq">↑</button><button class="btn mini" data-a="der">↓</button>
+        <button class="btn mini" data-a="edit">Renombrar</button>
+        <button class="btn mini" data-a="vis">${s.activa ? 'Ocultar' : 'Mostrar'}</button>
+      </div></div>`).join('') || '<div class="vacio">Sin secciones.</div>';
+  $('lista-reg').innerHTML = regalos.map((r, i) => `
+    <div class="lin${r.activo ? '' : ' off'}" data-id="${r.id}">
+      <div><span class="t">${esc(r.titulo)}</span><div class="s">${cv[r.id] || 0} videos</div></div>
+      <div class="fila">
+        <button class="btn mini" data-a="izq">↑</button><button class="btn mini" data-a="der">↓</button>
+        <button class="btn mini" data-a="edit">Renombrar</button>
+        <button class="btn mini" data-a="vis">${r.activo ? 'Ocultar' : 'Mostrar'}</button>
+      </div></div>`).join('') || '<div class="vacio">Sin regalos.</div>';
+}
+function estructura(lista, tabla, campo){
+  lista.addEventListener('click', async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = +b.closest('.lin').dataset.id, arr = tabla === 'secciones' ? secciones : regalos, x = arr.find(y => y.id === id);
+    try {
+      if (b.dataset.a === 'izq') await mover(tabla, arr, id, -1);
+      if (b.dataset.a === 'der') await mover(tabla, arr, id, 1);
+      if (b.dataset.a === 'vis') await cambiar(tabla, id, { [campo]:!x[campo] });
+      if (b.dataset.a === 'edit'){
+        const r = await formulario('Renombrar', [{ label:'Título', valor:x.titulo }]);
+        if (!r || !r[0]) return; await cambiar(tabla, id, { titulo:r[0] });
+      }
+      pintarEstructura();
+    } catch (er){ aviso(er.message, true); }
+  });
+}
+estructura($('lista-sec'), 'secciones', 'activa');
+estructura($('lista-reg'), 'regalos', 'activo');
+$('nueva-sec').onclick = async () => {
+  const r = await formulario('Nueva sección', [{ label:'Título', valor:'Sección ' + (secciones.length + 1) }], 'Crear');
+  if (!r || !r[0]) return;
+  try { await insertar('secciones', { titulo:r[0], orden:await maxOrden('secciones') + 1 }); aviso('Sección creada'); pintarEstructura(); }
+  catch (e){ aviso(e.message, true); }
+};
+$('nuevo-reg').onclick = async () => {
+  const r = await formulario('Nuevo regalo', [{ label:'Título', valor:'Regalo ' + (regalos.length + 1) }], 'Crear');
+  if (!r || !r[0]) return;
+  try { await insertar('regalos', { titulo:r[0], orden:await maxOrden('regalos') + 1 }); aviso('Regalo creado'); pintarEstructura(); }
+  catch (e){ aviso(e.message, true); }
+};
+
+iniciar().catch(e => {
+  $('vista-login').hidden = false; $('vista-panel').hidden = true;
+  const er = $('err-login'); er.textContent = e.message; er.hidden = false;
+});
+</script>
+</body>
+</html>
